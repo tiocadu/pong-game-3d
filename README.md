@@ -1,46 +1,46 @@
 # Pong 3D
 
-Protótipo para Godot **4.1 ou superior**, sem assets ou plugins externos.
+A prototype for **Godot 4.1 or later**, with no external assets or plugins.
 
-## Abrir e jogar
+## Getting started
 
-1. Abra o Godot e importe `project.godot` desta pasta.
-2. Pressione **F6** com `main.tscn` aberta ou **F5** para executar o projeto.
-3. Mova o **mouse** para controlar a raquete ciano em largura e altura.
-4. **Clique ou Espaço** para sacar, inclusive após cada ponto. Primeiro a **7** vence.
+1. Open Godot and import `project.godot` from this folder.
+2. Press **F6** with `main.tscn` open, or **F5** to run the project.
+3. Move the **mouse** to control the cyan paddle horizontally and vertically.
+4. **Click or press Space** to serve, including after each point. First to **7** wins.
 
-**Esc** pausa/continua · **R** reinicia a partida · **M** liga/desliga o som · **H** liga/desliga a ajuda de chegada.
+**Esc** pauses/resumes · **R** restarts the match · **M** toggles sound · **H** toggles the landing guide.
 
-O controle **Ajuda: LIGADA/DESLIGADA (H)**, no canto superior direito, também alterna o quadrado dourado. A ajuda começa ligada e mantém sua escolha ao reiniciar a partida. Apenas esse marcador é ocultado; rastro, projeções e barra de profundidade continuam visíveis.
+The help toggle in the upper-right corner also shows or hides the golden square. The guide starts enabled and keeps your choice when you restart the match. Only this marker is hidden; the trail, projections, and depth bar remain visible. In-game labels are currently in Portuguese.
 
-## Efeito na bola
+## Ball spin
 
-Mova a raquete **durante o impacto**: um gesto lateral curva a bola para o lado do gesto; um gesto vertical dá efeito para cima ou para baixo. Quanto mais rápido o movimento, maior o efeito, até um limite. O movimento é medido na própria raquete: continuar empurrando o mouse quando ela já está no limite da arena não acrescenta efeito.
+Move the paddle **at the moment of impact**: a sideways swipe curves the ball in that direction, while a vertical swipe adds upward or downward spin. Faster movement produces more spin, up to a limit. Movement is measured on the paddle itself: continuing to push the mouse when the paddle is already at the arena boundary adds no spin.
 
-O slider **Sensibilidade do efeito**, no canto superior esquerdo, ajusta a transferência do gesto para rotação entre **0,25× e 2×**, inclusive durante a partida. **1×** mantém a sensação original; valores menores dão efeito mais suave, maiores dão mais efeito com o mesmo gesto. O limite máximo de rotação continua valendo. O ajuste afeta apenas impactos futuros do jogador, sem alterar a velocidade de movimento da raquete, a CPU ou uma bola que já está voando. Arrastar o slider não saca nem movimenta a raquete. O valor é mantido ao reiniciar a partida e volta a 1× ao reabrir o jogo.
+The **spin sensitivity** slider in the upper-left corner adjusts how strongly paddle movement transfers into rotation, from **0.25× to 2×**, including during a match. **1×** preserves the original feel; lower values produce gentler spin, while higher values produce more spin from the same gesture. The maximum spin limit still applies. This setting affects only the player's future hits, without changing paddle movement speed, the CPU, or a ball already in flight. Dragging the slider neither serves nor moves the paddle. The setting is retained when restarting a match and resets to 1× when reopening the game.
 
-A bola tem faixas que giram e um pequeno indicador **EFEITO %**. O efeito diminui no voo e nos ricochetes. Uma defesa com a raquete parada neutraliza a rotação anterior; acertar com a borda ainda altera o ângulo de saída. A previsão dourada acompanha a curva e os ricochetes. A CPU usa a mesma previsão, com atraso, imprecisão e velocidade limitada.
+The ball has rotating stripes and a small **spin percentage** indicator. Spin fades during flight and on wall bounces. A hit with a stationary paddle neutralizes the previous spin; hitting with the paddle's edge still changes the outgoing angle. The golden prediction marker accounts for curves and bounces. The CPU uses the same prediction, with reaction delay, inaccuracy, and limited movement speed.
 
-No macOS, pelo Terminal, dentro da pasta do projeto:
+On macOS, run this from Terminal inside the project folder:
 
 ```sh
 /Applications/Godot.app/Contents/MacOS/Godot --path .
 ```
 
-## Como funciona
+## How it works
 
-A câmera olha longitudinalmente para uma arena de 12 × 8 × 20 unidades. A bola rebate nas quatro paredes e nas raquetes, movimentando-se nos três eixos. A CPU tem velocidade e reação limitadas. Rebater com as bordas da raquete altera a direção; a velocidade cresce gradualmente até um limite.
+The camera looks lengthwise into a 12 × 8 × 20-unit arena. The ball bounces off the four walls and the paddles, moving along all three axes. The CPU has limited movement and reaction speed. Hitting with the paddle's edges changes the ball's direction; its speed gradually increases up to a limit.
 
-As molduras e a grade mostram a profundidade. A raquete próxima é translúcida; o rastro, as projeções luminosas no chão e na parede e a barra inferior ajudam a localizar a bola. O pequeno quadrado dourado prevê sua chegada ao plano do jogador.
+The frames and grid convey depth. The near paddle is translucent; the trail, light projections on the floor and wall, and the bottom bar help locate the ball. The small golden square predicts where it will reach the player's plane.
 
-A cena e os controles ficam em `scripts/game.gd`; `main.tscn` é a entrada. `scripts/flight.gd` compartilha a dinâmica entre bola, previsão e CPU: força transversal proporcional ao produto vetorial entre rotação e velocidade, decaimento de spin e ricochetes. O voo usa passos fixos de 4 ms. Há limites de efeito e velocidade, além de avanço mínimo em profundidade para impedir órbitas ou bola presa. Cada raquete aplica novo spin a partir da velocidade de seu movimento no impacto.
+The scene and controls are in `scripts/game.gd`; `main.tscn` is the entry point. `scripts/flight.gd` shares the dynamics between the ball, prediction, and CPU: a transverse force proportional to the cross product of spin and velocity, spin decay, and bounces. Flight uses fixed 4 ms steps. Spin and speed limits, along with a minimum forward velocity, prevent the ball from orbiting or getting stuck. Each paddle applies new spin based on its movement velocity at impact.
 
-## Validação
+## Validation
 
-Teste automatizado para saque, paredes, raquetes, pontos, vitória, pausa, direção do spin, decaimento, neutralização, ajuda opcional e 80 trajetórias curvas com previsão e ricochetes:
+The automated test covers serves, walls, paddles, scoring, winning, pausing, spin direction, decay, neutralization, the optional guide, and 80 curved trajectories with prediction and bounces:
 
 ```sh
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tests/smoke.gd
 ```
 
-O protótipo, a ajuda opcional e o efeito foram testados manualmente. O slider de sensibilidade foi revisado estaticamente. Os testes automatizados acima ainda precisam ser executados em um ambiente com Godot disponível.
+The prototype, optional guide, and spin were tested manually. The sensitivity slider was reviewed statically. The automated tests above still need to be run in an environment with Godot available.
