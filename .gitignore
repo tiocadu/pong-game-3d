@@ -1,0 +1,6 @@
+.godot/
+.DS_Store
+godot-diagnostico.txt
+
+# Notas locais de diagnóstico
+DIAGNOSTICO.md
